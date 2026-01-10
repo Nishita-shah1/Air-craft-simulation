@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 
 interface AssetUploaderProps {
   onAssetSelected: (base64: string) => void;
@@ -8,13 +8,26 @@ export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected })
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
+  // Performance Optimization: Clean up Object URL to prevent memory leaks
+  useEffect(() => {
+    return () => {
+      if (preview && !preview.startsWith('data:')) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [preview]);
+
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      // Performance Optimization: Use Object URL for instant preview and reduced DOM size
+      const objectUrl = URL.createObjectURL(file);
+      setPreview(objectUrl);
+
+      // Async process Base64 for API (keeps UI responsive)
       const reader = new FileReader();
       reader.onloadend = () => {
         const result = reader.result as string;
-        setPreview(result);
         onAssetSelected(result);
       };
       reader.readAsDataURL(file);
