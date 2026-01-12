@@ -8,14 +8,21 @@ export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected })
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
+  React.useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      const objectUrl = URL.createObjectURL(file);
+      setPreview(objectUrl);
+
       const reader = new FileReader();
       reader.onloadend = () => {
-        const result = reader.result as string;
-        setPreview(result);
-        onAssetSelected(result);
+        onAssetSelected(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
@@ -38,7 +45,7 @@ export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected })
             {/* Preview Area */}
             <div className="w-full md:w-48 h-32 border border-gray-300 bg-gray-50 flex items-center justify-center p-1">
                 {preview ? (
-                    <img src={preview} alt="Selected Asset" className="max-w-full max-h-full object-contain" />
+                    <img src={preview} alt="Preview of uploaded asset" className="max-w-full max-h-full object-contain" />
                 ) : (
                     <span className="text-xs text-gray-400 text-center">No Image Selected<br/>(Preview)</span>
                 )}
@@ -47,8 +54,9 @@ export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected })
             {/* Input Area */}
             <div className="flex-1 space-y-3">
                 <div className="flex items-center gap-2">
-                    <label className="text-sm font-semibold text-gray-700 min-w-[100px]">Select File:</label>
+                    <label htmlFor="file-upload" className="text-sm font-semibold text-gray-700 min-w-[100px]">Select File:</label>
                     <input 
+                        id="file-upload"
                         type="file" 
                         ref={fileInputRef}
                         accept="image/*"
