@@ -7,7 +7,7 @@ import { Country, SimulationState } from '../types';
 import { generateDefenseSimulation, ensureApiKey, promptForKeySelection } from '../services/geminiService';
 
 export default function Page() {
-  const [assetBase64, setAssetBase64] = useState<string | null>(null);
+  const [assetFile, setAssetFile] = useState<File | null>(null);
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [simState, setSimState] = useState<SimulationState>({
     isGenerating: false,
@@ -17,12 +17,12 @@ export default function Page() {
     error: null
   });
 
-  const handleAssetSelected = (base64: string) => {
-    setAssetBase64(base64);
+  const handleAssetSelected = (file: File) => {
+    setAssetFile(file);
   };
 
   const handleGenerate = async () => {
-    if (!assetBase64 || !selectedCountry) return;
+    if (!assetFile || !selectedCountry) return;
 
     // Billing / Key Check logic
     const hasKey = await ensureApiKey();
@@ -46,8 +46,20 @@ export default function Page() {
     setSimState(prev => ({ ...prev, isGenerating: true, error: null, videoUri: null }));
 
     try {
+      // Helper to convert File to Base64
+      const toBase64 = (file: File): Promise<string> => {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = error => reject(error);
+        });
+      };
+
+      const base64 = await toBase64(assetFile);
+
       const videoUri = await generateDefenseSimulation(
-        assetBase64,
+        base64,
         selectedCountry.name,
         selectedCountry.terrainDescription
       );
@@ -66,7 +78,7 @@ export default function Page() {
     }
   };
 
-  const isReady = !!assetBase64 && !!selectedCountry && !simState.isGenerating;
+  const isReady = !!assetFile && !!selectedCountry && !simState.isGenerating;
 
   return (
     <main className="flex-grow max-w-7xl mx-auto w-full p-4 space-y-6">
