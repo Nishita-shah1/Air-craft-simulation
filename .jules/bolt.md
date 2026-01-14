@@ -1,0 +1,3 @@
+## 2026-01-14 - Large Asset State Performance
+**Learning:** Storing large binary assets (images/videos) as Base64 strings in React state causes severe performance degradation and unnecessary memory usage due to data duplication and expensive string diffing.
+**Action:** Store `File` objects in state and use `URL.createObjectURL()` for ephemeral previews. Only convert to Base64 at the network edge (service call).
