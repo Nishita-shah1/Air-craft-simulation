@@ -69,7 +69,7 @@ export default function Page() {
   const isReady = !!assetBase64 && !!selectedCountry && !simState.isGenerating;
 
   return (
-    <main className="flex-grow max-w-7xl mx-auto w-full p-4 space-y-6">
+    <main id="main-content" className="flex-grow max-w-7xl mx-auto w-full p-4 space-y-6">
       
       {/* Breadcrumbs */}
       <div className="text-xs text-gray-500 mb-2">

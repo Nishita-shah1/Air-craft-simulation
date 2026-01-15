@@ -7,15 +7,15 @@ export const Header: React.FC = () => {
       <div className="bg-slate-100 text-slate-600 text-xs border-b border-gray-300">
         <div className="max-w-7xl mx-auto px-4 py-1 flex justify-between items-center">
           <div className="flex space-x-4">
+            <a href="#main-content" className="hover:text-blue-800 cursor-pointer sr-only focus:not-sr-only focus:bg-white focus:text-blue-800 focus:absolute focus:z-50 focus:p-2 focus:shadow-md focus:top-0 focus:left-0">Skip to Main Content</a>
             <span className="hover:text-blue-800 cursor-pointer">Official Simulation Portal</span>
           </div>
           <div className="flex space-x-3 divide-x divide-gray-300">
-            <span className="pl-3 hover:text-blue-800 cursor-pointer">Skip to Main Content</span>
             <span className="pl-3 hover:text-blue-800 cursor-pointer">Accessibility Options</span>
             <span className="pl-3 flex items-center space-x-1">
-              <span className="cursor-pointer font-bold">A-</span>
-              <span className="cursor-pointer font-bold">A</span>
-              <span className="cursor-pointer font-bold">A+</span>
+              <button aria-label="Decrease font size" className="cursor-pointer font-bold hover:text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded px-1">A-</button>
+              <button aria-label="Reset font size" className="cursor-pointer font-bold hover:text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded px-1">A</button>
+              <button aria-label="Increase font size" className="cursor-pointer font-bold hover:text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded px-1">A+</button>
             </span>
           </div>
         </div>
