@@ -32,7 +32,8 @@ export const promptForKeySelection = async (): Promise<void> => {
 export const generateDefenseSimulation = async (
   imageBase64: string,
   countryName: string,
-  terrainDesc: string
+  terrainDesc: string,
+  mimeType: string = 'image/png'
 ): Promise<string> => {
   // Always create a new instance to get the latest key from the environment/shim
   // Cast API_KEY to string to prevent 'unknown' type error
@@ -45,7 +46,7 @@ export const generateDefenseSimulation = async (
     {
       image: {
         imageBytes: cleanBase64,
-        mimeType: 'image/png', // Simplified assumption, though real app should detect
+        mimeType: mimeType,
       },
       referenceType: VideoGenerationReferenceType.ASSET,
     }
