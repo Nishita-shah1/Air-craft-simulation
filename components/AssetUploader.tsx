@@ -1,24 +1,39 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 
 interface AssetUploaderProps {
-  onAssetSelected: (base64: string) => void;
+  onAssetSelected: (base64: string | null) => void;
 }
 
 export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (preview && preview.startsWith('blob:')) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [preview]);
+
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      const objectUrl = URL.createObjectURL(file);
+      setPreview(objectUrl);
+
       const reader = new FileReader();
       reader.onloadend = () => {
-        const result = reader.result as string;
-        setPreview(result);
-        onAssetSelected(result);
+        onAssetSelected(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleRemove = () => {
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    setPreview(null);
+    onAssetSelected(null);
   };
 
   return (
@@ -48,18 +63,28 @@ export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected })
             <div className="flex-1 space-y-3">
                 <div className="flex items-center gap-2">
                     <label className="text-sm font-semibold text-gray-700 min-w-[100px]">Select File:</label>
-                    <input 
-                        type="file" 
-                        ref={fileInputRef}
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        className="block w-full text-sm text-gray-500
-                        file:mr-4 file:py-2 file:px-4
-                        file:rounded-sm file:border-0
-                        file:text-sm file:font-semibold
-                        file:bg-slate-50 file:text-slate-700
-                        hover:file:bg-slate-100 border border-gray-300 rounded-sm cursor-pointer"
-                    />
+                    {preview ? (
+                      <button
+                        onClick={handleRemove}
+                        className="px-4 py-2 text-sm font-semibold text-red-600 bg-red-50 border border-red-200 rounded-sm hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500"
+                        aria-label="Remove selected file"
+                      >
+                        Remove Selection
+                      </button>
+                    ) : (
+                      <input
+                          type="file"
+                          ref={fileInputRef}
+                          accept="image/*"
+                          onChange={handleFileChange}
+                          className="block w-full text-sm text-gray-500
+                          file:mr-4 file:py-2 file:px-4
+                          file:rounded-sm file:border-0
+                          file:text-sm file:font-semibold
+                          file:bg-slate-50 file:text-slate-700
+                          hover:file:bg-slate-100 border border-gray-300 rounded-sm cursor-pointer"
+                      />
+                    )}
                 </div>
                 <div className="text-xs text-gray-500">
                     <p>Maximum file size: 5 MB.</p>
