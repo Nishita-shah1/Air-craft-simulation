@@ -17,7 +17,7 @@ export default function Page() {
     error: null
   });
 
-  const handleAssetSelected = (base64: string) => {
+  const handleAssetSelected = (base64: string | null) => {
     setAssetBase64(base64);
   };
 

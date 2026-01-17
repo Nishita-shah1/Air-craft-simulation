@@ -1,0 +1,3 @@
+## 2026-01-17 - File Input State Management
+**Learning:** When creating custom file uploader components in React, replacing the file input with a "Remove" button upon selection provides a cleaner UI but requires careful state management. Specifically, explicitly clearing the `fileInputRef.current.value` is necessary to allow re-uploading the same file if needed after removal.
+**Action:** Always pair `URL.createObjectURL` with a `useEffect` cleanup function to prevent memory leaks when handling file previews. Use `aria-label` on the removal button to ensure screen reader users understand the action.
