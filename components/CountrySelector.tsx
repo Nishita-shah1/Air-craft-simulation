@@ -40,6 +40,7 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({ countries, sel
                             <td className="px-6 py-4">
                                 <input 
                                     type="radio" 
+                                    aria-label={`Select ${country.name}`}
                                     checked={isSelected} 
                                     onChange={() => onSelect(country)}
                                     className="h-4 w-4 text-slate-600 border-gray-300 focus:ring-slate-500"

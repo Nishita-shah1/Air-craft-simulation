@@ -47,8 +47,9 @@ export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected })
             {/* Input Area */}
             <div className="flex-1 space-y-3">
                 <div className="flex items-center gap-2">
-                    <label className="text-sm font-semibold text-gray-700 min-w-[100px]">Select File:</label>
+                    <label htmlFor="asset-upload" className="text-sm font-semibold text-gray-700 min-w-[100px]">Select File:</label>
                     <input 
+                        id="asset-upload"
                         type="file" 
                         ref={fileInputRef}
                         accept="image/*"
