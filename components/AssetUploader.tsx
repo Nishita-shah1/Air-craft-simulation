@@ -1,7 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 
 interface AssetUploaderProps {
-  onAssetSelected: (base64: string) => void;
+  onAssetSelected: (file: File) => void;
 }
 
 export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected }) => {
@@ -11,15 +11,20 @@ export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected })
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const result = reader.result as string;
-        setPreview(result);
-        onAssetSelected(result);
-      };
-      reader.readAsDataURL(file);
+        // Use createObjectURL for efficient memory usage during preview
+        const objectUrl = URL.createObjectURL(file);
+        setPreview(objectUrl);
+        onAssetSelected(file);
     }
   };
+
+  useEffect(() => {
+    return () => {
+      if (preview) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [preview]);
 
   return (
     <div className="bg-white border border-gray-300 shadow-sm rounded-sm mb-6">
