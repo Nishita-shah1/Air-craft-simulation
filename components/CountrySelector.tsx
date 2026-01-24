@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { Country } from '../types';
 
 interface CountrySelectorProps {
@@ -8,6 +8,7 @@ interface CountrySelectorProps {
 }
 
 export const CountrySelector: React.FC<CountrySelectorProps> = ({ countries, selectedCountry, onSelect }) => {
+  const idPrefix = useId();
   return (
     <div className="bg-white border border-gray-300 shadow-sm rounded-sm h-full">
       <div className="bg-gray-100 px-4 py-2 border-b border-gray-300 flex justify-between items-center">
@@ -31,6 +32,7 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({ countries, sel
             <tbody className="divide-y divide-gray-200">
                 {countries.map((country) => {
                     const isSelected = selectedCountry?.code === country.code;
+                    const labelId = `${idPrefix}-country-label-${country.code}`;
                     return (
                         <tr 
                             key={country.code} 
@@ -43,9 +45,10 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({ countries, sel
                                     checked={isSelected} 
                                     onChange={() => onSelect(country)}
                                     className="h-4 w-4 text-slate-600 border-gray-300 focus:ring-slate-500"
+                                    aria-labelledby={labelId}
                                 />
                             </td>
-                            <td className="px-6 py-4 font-medium text-gray-900">
+                            <td className="px-6 py-4 font-medium text-gray-900" id={labelId}>
                                 {country.name}
                             </td>
                             <td className="px-6 py-4 text-gray-500">
