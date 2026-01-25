@@ -6,9 +6,10 @@ import { SimulationDisplay } from './components/SimulationDisplay';
 import { COUNTRIES } from './constants';
 import { Country, SimulationState } from './types';
 import { generateDefenseSimulation, ensureApiKey, promptForKeySelection } from './services/geminiService';
+import { fileToBase64 } from './utils/fileHelpers';
 
 const App: React.FC = () => {
-  const [assetBase64, setAssetBase64] = useState<string | null>(null);
+  const [selectedAsset, setSelectedAsset] = useState<File | null>(null);
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [simState, setSimState] = useState<SimulationState>({
     isGenerating: false,
@@ -18,12 +19,12 @@ const App: React.FC = () => {
     error: null
   });
 
-  const handleAssetSelected = (base64: string) => {
-    setAssetBase64(base64);
+  const handleAssetSelected = (file: File) => {
+    setSelectedAsset(file);
   };
 
   const handleGenerate = async () => {
-    if (!assetBase64 || !selectedCountry) return;
+    if (!selectedAsset || !selectedCountry) return;
 
     // Billing / Key Check logic
     const hasKey = await ensureApiKey();
@@ -49,6 +50,7 @@ const App: React.FC = () => {
     setSimState(prev => ({ ...prev, isGenerating: true, error: null, videoUri: null }));
 
     try {
+      const assetBase64 = await fileToBase64(selectedAsset);
       const videoUri = await generateDefenseSimulation(
         assetBase64,
         selectedCountry.name,
@@ -69,7 +71,7 @@ const App: React.FC = () => {
     }
   };
 
-  const isReady = !!assetBase64 && !!selectedCountry && !simState.isGenerating;
+  const isReady = !!selectedAsset && !!selectedCountry && !simState.isGenerating;
 
   return (
     <div className="min-h-screen bg-slate-950 grid-bg text-slate-200 selection:bg-cyan-500 selection:text-white flex flex-col">
