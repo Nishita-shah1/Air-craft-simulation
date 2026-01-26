@@ -43,9 +43,13 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({ countries, sel
                                     checked={isSelected} 
                                     onChange={() => onSelect(country)}
                                     className="h-4 w-4 text-slate-600 border-gray-300 focus:ring-slate-500"
+                                    aria-labelledby={`country-name-${country.code}`}
                                 />
                             </td>
-                            <td className="px-6 py-4 font-medium text-gray-900">
+                            <td
+                                className="px-6 py-4 font-medium text-gray-900"
+                                id={`country-name-${country.code}`}
+                            >
                                 {country.name}
                             </td>
                             <td className="px-6 py-4 text-gray-500">
