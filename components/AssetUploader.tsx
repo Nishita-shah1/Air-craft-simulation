@@ -1,10 +1,12 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useId } from 'react';
 
 interface AssetUploaderProps {
   onAssetSelected: (base64: string) => void;
 }
 
 export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected }) => {
+  const inputId = useId();
+  const helperId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
@@ -47,8 +49,10 @@ export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected })
             {/* Input Area */}
             <div className="flex-1 space-y-3">
                 <div className="flex items-center gap-2">
-                    <label className="text-sm font-semibold text-gray-700 min-w-[100px]">Select File:</label>
+                    <label htmlFor={inputId} className="text-sm font-semibold text-gray-700 min-w-[100px]">Select File:</label>
                     <input 
+                        id={inputId}
+                        aria-describedby={helperId}
                         type="file" 
                         ref={fileInputRef}
                         accept="image/*"
@@ -61,7 +65,7 @@ export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected })
                         hover:file:bg-slate-100 border border-gray-300 rounded-sm cursor-pointer"
                     />
                 </div>
-                <div className="text-xs text-gray-500">
+                <div id={helperId} className="text-xs text-gray-500">
                     <p>Maximum file size: 5 MB.</p>
                     <p>Ensure the aircraft is centered in the frame.</p>
                 </div>
