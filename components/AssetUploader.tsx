@@ -1,23 +1,27 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 
 interface AssetUploaderProps {
-  onAssetSelected: (base64: string) => void;
+  onAssetSelected: (file: File) => void;
 }
 
 export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (preview) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [preview]);
+
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const result = reader.result as string;
-        setPreview(result);
-        onAssetSelected(result);
-      };
-      reader.readAsDataURL(file);
+      const objectUrl = URL.createObjectURL(file);
+      setPreview(objectUrl);
+      onAssetSelected(file);
     }
   };
 
@@ -47,8 +51,9 @@ export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected })
             {/* Input Area */}
             <div className="flex-1 space-y-3">
                 <div className="flex items-center gap-2">
-                    <label className="text-sm font-semibold text-gray-700 min-w-[100px]">Select File:</label>
+                    <label className="text-sm font-semibold text-gray-700 min-w-[100px]" htmlFor="asset-upload">Select File:</label>
                     <input 
+                        id="asset-upload"
                         type="file" 
                         ref={fileInputRef}
                         accept="image/*"
