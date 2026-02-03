@@ -5,9 +5,10 @@ import { SimulationDisplay } from '../components/SimulationDisplay';
 import { COUNTRIES } from '../constants';
 import { Country, SimulationState } from '../types';
 import { generateDefenseSimulation, ensureApiKey, promptForKeySelection } from '../services/geminiService';
+import { fileToBase64 } from '../utils/fileHelpers';
 
 export default function Page() {
-  const [assetBase64, setAssetBase64] = useState<string | null>(null);
+  const [assetFile, setAssetFile] = useState<File | null>(null);
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [simState, setSimState] = useState<SimulationState>({
     isGenerating: false,
@@ -17,12 +18,12 @@ export default function Page() {
     error: null
   });
 
-  const handleAssetSelected = (base64: string) => {
-    setAssetBase64(base64);
+  const handleAssetSelected = (file: File) => {
+    setAssetFile(file);
   };
 
   const handleGenerate = async () => {
-    if (!assetBase64 || !selectedCountry) return;
+    if (!assetFile || !selectedCountry) return;
 
     // Billing / Key Check logic
     const hasKey = await ensureApiKey();
@@ -46,6 +47,9 @@ export default function Page() {
     setSimState(prev => ({ ...prev, isGenerating: true, error: null, videoUri: null }));
 
     try {
+      // Optimize memory: Convert to base64 only when needed for API call
+      const assetBase64 = await fileToBase64(assetFile);
+
       const videoUri = await generateDefenseSimulation(
         assetBase64,
         selectedCountry.name,
@@ -66,7 +70,7 @@ export default function Page() {
     }
   };
 
-  const isReady = !!assetBase64 && !!selectedCountry && !simState.isGenerating;
+  const isReady = !!assetFile && !!selectedCountry && !simState.isGenerating;
 
   return (
     <main className="flex-grow max-w-7xl mx-auto w-full p-4 space-y-6">
