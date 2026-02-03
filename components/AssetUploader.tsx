@@ -1,23 +1,29 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 
 interface AssetUploaderProps {
-  onAssetSelected: (base64: string) => void;
+  onAssetSelected: (file: File) => void;
 }
 
 export const AssetUploader: React.FC<AssetUploaderProps> = ({ onAssetSelected }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
+  // Revoke the object URL to free memory when the component unmounts or preview changes
+  useEffect(() => {
+    return () => {
+      if (preview) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [preview]);
+
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const result = reader.result as string;
-        setPreview(result);
-        onAssetSelected(result);
-      };
-      reader.readAsDataURL(file);
+      // Create a blob URL for preview instead of reading file to base64
+      const objectUrl = URL.createObjectURL(file);
+      setPreview(objectUrl);
+      onAssetSelected(file);
     }
   };
 
